@@ -6,7 +6,6 @@
 <title>Governance Conversation Tool — Leonard Cheshire — March 2026</title>
 <script>
   (function() {
-    const PASS = 'LCBoard2026';
     const SESSION_KEY = 'lc_gov_auth';
     function showGate() {
       document.documentElement.style.visibility = 'hidden';
@@ -273,9 +272,13 @@
   <p style="color:rgba(255,255,255,0.5);font-size:11px;margin-top:20px;">© Leonard Cheshire Disability</p>
 </div>
 <script>
-function lcCheckPw() {
+async function lcCheckPw() {
   var val = document.getElementById('lc-pw-input').value;
-  if (val === 'LCBoard2026') {
+  var msgBuffer = new TextEncoder().encode(val);
+  var hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  var hashArray = Array.from(new Uint8Array(hashBuffer));
+  var hashHex = hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
+  if (hashHex === '2a4051fc72d5e8574ba547aab128e5446c0c60a04db9645df3b6395bcd9f1572') {
     sessionStorage.setItem('lc_gov_auth','1');
     document.getElementById('lc-password-gate').style.display = 'none';
     document.getElementById('lc-app-content').style.display = '';
